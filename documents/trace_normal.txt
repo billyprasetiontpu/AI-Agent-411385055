@@ -1,0 +1,23 @@
+[step 0] Thought: Load the class record first.
+          Action: get_class
+          Observation: level=A2 taught=11 error_notes=1 lessons=1
+[step 1] Thought: Draft the lesson for this class.
+          Action: submit_draft
+          Observation: draft stored
+[step 2] Thought: Check the vocabulary level.
+          Action: check_vocab
+          Observation: ok=False out_of_level=['推薦', '招牌'] unlisted=0 overlap=0.03
+[step 3] Thought: Words above level (推薦, 招牌); rewrite those sentences.
+          Action: submit_draft
+          Observation: draft stored
+[step 4] Thought: Check the vocabulary level.
+          Action: check_vocab
+          Observation: ok=True out_of_level=[] unlisted=0 overlap=0.03
+[step 5] Thought: Vocabulary is in level; check script and pinyin.
+          Action: check_text
+          Observation: ok=True simplified=[] pinyin_mismatches=0
+[step 6] Thought: Both checks done.
+          Action: finish
+status=passed  llm_calls=6  tool_calls=4 (ok 3)
+Reading: 今天是星期六。我和朋友去一家餐廳吃飯。餐廳裡有很多人。服務員給我們菜單。我想吃牛肉麵，朋友想吃魚。我們也要兩杯茶。吃完以後，我們付錢，然後回家。
+Saved: C:\Users\ASUS\AppData\Local\Temp\tr_out\class_B_20261122_192537.docx

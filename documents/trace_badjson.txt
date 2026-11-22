@@ -1,0 +1,10 @@
+[step 0] Thought: Load the class record first.
+          Action: get_class
+          Observation: level=A2 taught=11 error_notes=1 lessons=1
+[step 1] Thought: 
+          Action: invalid_reply
+          Observation: no JSON object found: 'Sure! Here is a lesson about restaurants (not JSON).'
+[step 2] Thought: 
+          Action: invalid_reply
+          Observation: no JSON object found: 'Sure! Here is a lesson about restaurants (not JSON).'
+status=llm_error  llm_calls=2  tool_calls=1 (ok 1)

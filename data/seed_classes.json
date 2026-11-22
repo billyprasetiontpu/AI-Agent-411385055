@@ -1,0 +1,19 @@
+{
+  "classes": [
+    {"label": "A", "level": "A1", "format": "one-to-one", "size": 1,
+     "goal": "Daily greetings and basic self-introduction",
+     "taught_words": ["我", "你", "好", "謝謝", "再見", "名字", "叫", "老師"],
+     "error_notes": [],
+     "lessons": [{"topic": "Greetings", "title": "Hello!", "text_zh": "你好！我叫小明。我是學生。你呢？"}]},
+    {"label": "B", "level": "A2", "format": "group", "size": 3,
+     "goal": "Handle everyday situations: food, shopping, transport",
+     "taught_words": ["今天", "朋友", "喜歡", "吃", "喝", "茶", "咖啡", "好吃", "便宜", "貴", "買"],
+     "error_notes": [{"word": "兩", "note": "Students often confuse 兩 and 二 before measure words"}],
+     "lessons": [{"topic": "Shopping", "title": "At the market", "text_zh": "星期日我和朋友去市場買蘋果。蘋果很便宜，我們買了兩個。"}]},
+    {"label": "C", "level": "B1", "format": "one-to-one", "size": 1,
+     "goal": "Discuss plans, opinions and experiences",
+     "taught_words": ["計畫", "機會", "文化", "建議"],
+     "error_notes": [{"word": "雖然", "note": "Forgets to pair 雖然 with 但是 or 不過"}],
+     "lessons": []}
+  ]
+}
