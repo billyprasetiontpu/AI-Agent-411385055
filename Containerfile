@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ src/
 COPY data/ data/
 COPY tests/ tests/
+COPY experiments/ experiments/
 COPY pytest.ini .
 
 # Build the jieba cache at build time so the first request is fast

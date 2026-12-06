@@ -2,6 +2,8 @@
 
 Name: 張永亮 · Student ID: 411385055 · Course: AI Agent · Date: 2026-11-22
 
+**GitHub repository:** [https://github.com/billyprasetiontpu/AI-Agent-411385055](https://github.com/billyprasetiontpu/AI-Agent-411385055)
+
 Builds on Assignment 1 (ClassPrep Agent, TOCFL A1 to B1). Code: `src/classprep/`. Run instructions: `README.md`.
 
 ## 1. What changed from Assignment 1

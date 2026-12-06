@@ -4,7 +4,7 @@ import os
 
 import streamlit as st
 
-from classprep import agent, db
+from classprep import agent, agent_v2, db
 from classprep.llm import MockLLM, OpenAILLM
 
 st.set_page_config(page_title="ClassPrep Agent", layout="wide")
@@ -22,7 +22,7 @@ request = st.text_area("Lesson request", "Next lesson: ordering food in a restau
 if st.button("Prepare materials", type="primary"):
     llm = MockLLM("normal") if use_mock else OpenAILLM()
     with st.spinner("Agent working..."):
-        st.session_state["state"] = agent.run_agent(llm, cls, request)
+        st.session_state["state"] = agent_v2.run_agent_v2(llm, cls, request)
 
 state = st.session_state.get("state")
 if state:

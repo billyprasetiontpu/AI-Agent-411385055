@@ -8,12 +8,16 @@ file and updates the class record.
 
 Design: see `documents/assignment2_report.md` (tool definitions, execution trace, failure cases).
 
+**Assignment 3** (loop-control enhancement, experiment): `documents/assignment3_report.md`. Code in `src/classprep/agent_v2.py`; 
+experiment in `experiments/` (`python experiments/run_experiment.py --sensitivity --ablation`). The CLI and web page use the improved agent by default (`--agent v1` runs the Assignment 2 loop).
+
 ## Layout
 ```
 README.md  requirements.txt  Containerfile  pytest.ini
 src/classprep/   agent.py (ReAct loop)  tools.py (4 tools)  llm.py  db.py  draft.py  cli.py  app.py (web page)
 data/            tocfl_sample_words.csv  seed_classes.json (synthetic classes A, B, C)
-tests/           test_classprep.py (24 tests, offline)
+tests/           test_classprep.py, test_agent_v2.py (35 tests, offline)
+experiments/     cases.json, pools.json, run_experiment.py, results/
 documents/       assignment2_report.md  trace_*.txt
 ```
 
@@ -56,7 +60,7 @@ PYTHONPATH=src streamlit run src/classprep/app.py
 (PowerShell: set `$env:PYTHONPATH="src"` first.)
 
 ## Expected output
-`pytest`: `24 passed`. The `--mock` CLI run prints the trace in `documents/trace_normal.txt`
+`pytest`: `35 passed`. The `--mock` CLI run prints the trace in `documents/trace_normal.txt`
 (first draft fails with 推薦/招牌 above A2, the agent rewrites, then `status=passed`), then
 `Saved: output/class_B_<time>.docx`.
 

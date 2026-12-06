@@ -1,0 +1,14 @@
+[
+ {"id":"A-01","class":"A","request":"Next lesson: drinks and food. Include a short reading text and 5 exercises."},
+ {"id":"A-02","class":"A","request":"Next lesson: going to school with a friend. Include a short reading text and 5 exercises."},
+ {"id":"A-03","class":"A","request":"Next lesson: daily routine (morning and evening). Include a short reading text and 5 exercises."},
+ {"id":"A-04","class":"A","request":"Next lesson: introducing yourself. Include a short reading text and 5 exercises."},
+ {"id":"B-01","class":"B","request":"Next lesson: ordering food in a restaurant. Include a short reading text and 5 exercises."},
+ {"id":"B-02","class":"B","request":"Next lesson: taking public transport. Include a short reading text and 5 exercises."},
+ {"id":"B-03","class":"B","request":"Next lesson: weather and plans. Include a short reading text and 5 exercises."},
+ {"id":"B-04","class":"B","request":"Next lesson: asking questions in a hotel. Include a short reading text and 5 exercises."},
+ {"id":"C-01","class":"C","request":"Next lesson: planning a trip. Include a short reading text and 5 exercises."},
+ {"id":"C-02","class":"C","request":"Next lesson: giving opinions about a restaurant. Include a short reading text and 5 exercises."},
+ {"id":"C-03","class":"C","request":"Next lesson: traditions and festivals. Include a short reading text and 5 exercises."},
+ {"id":"C-04","class":"C","request":"Next lesson: changing habits. Include a short reading text and 5 exercises."}
+]

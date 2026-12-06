@@ -53,12 +53,13 @@ def run_agent(llm, class_label, request, max_steps=None, db_path=None):
     max_steps = max_steps or config.MAX_STEPS
     state = {"class_label": class_label, "request": request, "draft": None, "vocab_result": None,
              "text_result": None, "trace": [], "llm_calls": 0, "tool_calls": 0, "tool_ok": 0,
-             "status": "running"}
+             "tool_valid": 0, "status": "running"}
 
     def tool(name, **kw):
         res = tools.call_tool(name, **kw)
         state["tool_calls"] += 1
         state["tool_ok"] += bool(res.get("ok"))
+        state["tool_valid"] += "error" not in res  # instrumentation for Assignment 3 metrics
         return res
 
     # Step 0 (harness-run, not LLM-chosen): load the class record.

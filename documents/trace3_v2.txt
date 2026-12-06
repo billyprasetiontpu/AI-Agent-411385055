@@ -1,0 +1,12 @@
+[step 0] Thought: Load the class record first.
+          Action: get_class
+          Observation: level=A2 taught=11 error_notes=1 lessons=1
+[step 1] Thought: Draft the lesson for this class.
+          Action: submit_draft+auto_checks
+          Observation: passed=False violations=2 out_of_level=['推薦', '招牌'] simplified=[] pinyin_mismatches=0
+[step 2] Thought: Fix flagged problems (推薦, 招牌).
+          Action: submit_draft+auto_checks
+          Observation: passed=True violations=0 out_of_level=[] simplified=[] pinyin_mismatches=0
+status=passed  llm_calls=2  tool_calls=5 (ok 4)
+Reading: 今天是星期六。我和朋友去一家餐廳吃飯。餐廳裡有很多人。服務員給我們菜單。我想吃牛肉麵，朋友想吃魚。我們也要兩杯茶。吃完以後，我們付錢，然後回家。
+Saved: C:\Users\ASUS\AppData\Local\Temp\h3o\class_B_20261206_223034.docx

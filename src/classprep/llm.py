@@ -58,6 +58,16 @@ class MockLLM:
         if "Class profile" in last or "Observation: draft rejected" in last:
             return json.dumps({"thought": "Draft the lesson for this class.", "action": "submit_draft",
                                "draft": _draft(flawed=True)})
+        if '"tool": "checks"' in last:  # agent_v2: merged observation
+            res = json.loads(last.split("Observation: ", 1)[1])
+            if res["passed"]:
+                return json.dumps({"thought": "All checks pass.", "action": "finish"})
+            if self.scenario == "stubborn":
+                return json.dumps({"thought": "Submitting again.", "action": "submit_draft",
+                                   "draft": _draft(flawed=True)})
+            bad = ", ".join(w["word"] for w in res["out_of_level"])
+            return json.dumps({"thought": f"Fix flagged problems ({bad}).", "action": "submit_draft",
+                               "draft": _draft(flawed=False)})
         if "Observation: draft stored" in last:
             return json.dumps({"thought": "Check the vocabulary level.", "action": "check_vocab"})
         if '"tool": "check_vocab"' in last:
