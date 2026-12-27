@@ -23,15 +23,15 @@ documents/       assignment2_report.md  trace_*.txt
 
 ## System requirements
 - Podman (recommended) **or** Python 3.12
-- An OpenAI-compatible LLM server for real runs (hosted API, or a local one such as Ollama). Not needed
+- [Ollama](https://ollama.com) with an open-source model (`qwen2.5:7b`, Apache 2.0) for real runs. Not needed
   for tests or the offline demo (`--mock`).
 
 ## Environment variables
 | Variable | Meaning | Default |
 |---|---|---|
-| `LLM_BASE_URL` | OpenAI-compatible endpoint | `https://api.openai.com/v1` |
-| `LLM_API_KEY` | API key (never commit it) | empty |
-| `LLM_MODEL` | model name | `gpt-4o-mini` |
+| `LLM_BASE_URL` | endpoint of the model server (Ollama, OpenAI-compatible protocol) | `http://localhost:11434/v1` |
+| `LLM_API_KEY` | only if your server requires one (Ollama does not) | empty |
+| `LLM_MODEL` | open-source model name | `qwen2.5:7b` |
 | `CLASSPREP_MAX_STEPS` | max LLM steps per request | `8` |
 | `CLASSPREP_DB`, `CLASSPREP_OUTPUT`, `CLASSPREP_WORDLIST` | paths for DB, Word output, word list | `data/`, `output/` |
 
@@ -40,9 +40,12 @@ documents/       assignment2_report.md  trace_*.txt
 podman build -t classprep -f Containerfile .
 ```
 ```bash
-podman run --rm -p 8501:8501 -e LLM_BASE_URL=https://api.openai.com/v1 -e LLM_API_KEY=$LLM_API_KEY -e LLM_MODEL=gpt-4o-mini -v ./output:/app/output classprep
+ollama pull qwen2.5:7b
 ```
-Open http://localhost:8501. Without `LLM_API_KEY` the page defaults to the offline mock LLM.
+```bash
+podman run --rm -p 8501:8501 -e LLM_BASE_URL=http://host.containers.internal:11434/v1 -v ./output:/app/output classprep
+```
+Open http://localhost:8501. Without `LLM_BASE_URL` the page defaults to the offline mock LLM.
 ```bash
 podman run --rm classprep python -m pytest -q
 ```
@@ -64,9 +67,13 @@ PYTHONPATH=src streamlit run src/classprep/app.py
 (first draft fails with 推薦/招牌 above A2, the agent rewrites, then `status=passed`), then
 `Saved: output/class_B_<time>.docx`.
 
+## Automatic verification
+`.github/workflows/verify.yml` builds the image with Podman, runs the tests inside it, and runs the 12 cases on
+`qwen2.5:7b` on a GitHub runner (Actions tab; results in the `real-model-results` artifact).
+
 ## Troubleshooting
 - `ModuleNotFoundError: classprep` -> set `PYTHONPATH=src`.
-- `status=llm_error` -> check `LLM_BASE_URL` / `LLM_API_KEY`; the model must follow "reply with one JSON object".
+- `status=llm_error` -> check that Ollama is running and `LLM_BASE_URL` / `LLM_MODEL`; the model must follow "reply with one JSON object".
 - Many `unlisted` words -> the bundled word list is a small **sample**, replace `data/tocfl_sample_words.csv`
   (`word,level` with levels A1/A2/B1) with the official TOCFL list.
 - Delete `data/classprep.db` to reset the synthetic class records.

@@ -13,7 +13,7 @@ st.title("ClassPrep Agent")
 
 with st.sidebar:
     cls = st.selectbox("Class", ["A", "B", "C"])
-    use_mock = st.checkbox("Offline mock LLM (demo only)", value=not os.environ.get("LLM_API_KEY"))
+    use_mock = st.checkbox("Offline mock LLM (demo only)", value=not os.environ.get("LLM_BASE_URL"))
     st.caption("Class labels only; no real student names.")
 
 request = st.text_area("Lesson request", "Next lesson: ordering food in a restaurant. "
@@ -28,7 +28,7 @@ state = st.session_state.get("state")
 if state:
     st.subheader(f"Status: {state['status']}")
     with st.expander("Agent trace (what it checked and changed)", expanded=True):
-        st.code(agent.render_trace(state), language="text")
+        st.code(agent.render_trace(state), language="text", wrap_lines=True)
     if state["draft"]:
         st.subheader("Draft (edit if needed)")
         edited = st.text_area("Draft JSON", json.dumps(state["draft"], ensure_ascii=False, indent=2), height=360)
@@ -45,4 +45,7 @@ if state:
                 st.warning(json.dumps(chk, ensure_ascii=False, indent=2)[:1500])
             if st.button("Approve and export Word file"):
                 res = agent.approve_and_save(state, True, draft)
-                st.success(f"Saved {res['path']}; class record updated.") if res["ok"] else st.error(res["error"])
+                if res["ok"]:
+                    st.success(f"Saved {res['path']}; class record updated.")
+                else:
+                    st.error(res["error"])

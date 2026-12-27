@@ -10,6 +10,7 @@ that uses a different word segmentation method (forward maximum matching) than t
 import argparse
 import csv
 import json
+import os
 import random
 import sys
 import tempfile
@@ -117,6 +118,36 @@ def table(summ):
     return "\n".join(lines)
 
 
+def merge(src, outdir):
+    """Combine the per-case CSV files of a real-model run (used by the CI workflow)."""
+    rows = []
+    for f in sorted(src.rglob("runs_*.csv")):
+        with open(f, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                for k in ("seed", "delivered", "success", "llm_calls", "tool_calls", "tool_valid",
+                          "prompt_chars", "invalid_replies"):
+                    r[k] = int(r[k])
+                r["harness_ms"] = float(r["harness_ms"])
+                r["residual"] = "" if r["residual"] == "" else int(r["residual"])
+                rows.append(r)
+    if not rows:
+        raise SystemExit(f"no runs_*.csv under {src}")
+    outdir.mkdir(parents=True, exist_ok=True)
+    pr = paired(rows)
+    lines = ["# Real open-source model results", "", f"Model: {os.environ.get('LLM_MODEL', 'unknown')}. "
+             f"{pr['pairs']} cases, 1 run per case and arm.", "",
+             table(summarize(rows)).replace("excludes real LLM latency", "includes LLM time"), "",
+             f"Improved succeeds where baseline fails: {pr['improved_only']}; the reverse: {pr['baseline_only']}; "
+             f"same outcome: {pr['both_same']}.", "",
+             "| Test ID | Arm | Expected | Actual violations | LLM calls | Status | Result |", "|---|---|---|---|---|---|---|"]
+    for r in sorted(rows, key=lambda x: (x["case"], x["arm"])):
+        actual = "no draft" if r["residual"] == "" else r["residual"]
+        lines.append(f"| {r['case']} | {r['arm']} | 0 violations | {actual} | {r['llm_calls']} | {r['status']} | "
+                     f"{'Pass' if r['success'] else 'Fail'} |")
+    (outdir / "summary_real.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", choices=["sim", "openai"], default="sim")
@@ -125,16 +156,25 @@ def main():
     ap.add_argument("--skip", type=float, default=0.0)
     ap.add_argument("--sensitivity", action="store_true")
     ap.add_argument("--ablation", action="store_true")
+    ap.add_argument("--case", help="run only this case id, e.g. B-01")
+    ap.add_argument("--out", help="output folder (default experiments/results)")
+    ap.add_argument("--merge", help="combine runs_*.csv files found under this folder into one summary")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
     cases = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
     pools = json.loads((HERE / "pools.json").read_text(encoding="utf-8"))
+    if args.merge:
+        return merge(Path(args.merge), Path(args.out or HERE / "results"))
+    if args.case:
+        cases = [c for c in cases if c["id"] == args.case]
+        if not cases:
+            raise SystemExit(f"unknown case {args.case}")
     db_path = Path(tempfile.mkdtemp()) / "exp.db"
     db.init_db(db_path)
-    outdir = HERE / "results"
-    outdir.mkdir(exist_ok=True)
+    outdir = Path(args.out or HERE / "results")
+    outdir.mkdir(parents=True, exist_ok=True)
 
     def run_all(q, skip, seeds, tag):
         if args.llm == "openai":
