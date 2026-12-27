@@ -1,0 +1,71 @@
+name: verify
+on:
+  push:
+    paths-ignore: ["documents/**", "**.md"]
+  workflow_dispatch:
+
+env:
+  LLM_MODEL: qwen2.5:7b   # open-weight model (Apache 2.0), downloaded and run on the runner itself
+
+jobs:
+  podman:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image with Podman
+        run: podman build -t classprep -f Containerfile .
+      - name: Run the tests inside the container
+        run: podman run --rm classprep python -m pytest -q -p no:cacheprovider
+      - name: Run the agent inside the container (mock LLM)
+        run: podman run --rm classprep python -m classprep.cli --class B --request "ordering food" --mock --approve
+
+  model:
+    needs: podman
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [A-01, A-02, A-03, A-04, B-01, B-02, B-03, B-04, C-01, C-02, C-03, C-04]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ollama and download the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo mkdir -p /etc/systemd/system/ollama.service.d
+          printf '[Service]\nEnvironment="OLLAMA_CONTEXT_LENGTH=16384"\n' | sudo tee /etc/systemd/system/ollama.service.d/ctx.conf
+          sudo systemctl daemon-reload
+          sudo systemctl restart ollama
+          sleep 5
+          ollama pull "$LLM_MODEL"
+      - name: Build the image
+        run: podman build -t classprep -f Containerfile .
+      - name: Run both agents on this case with the real model
+        run: |
+          mkdir -p out
+          podman run --rm --network=host -e LLM_BASE_URL=http://127.0.0.1:11434/v1 -e LLM_MODEL \
+            -v "$PWD/out:/app/out" classprep \
+            python experiments/run_experiment.py --llm openai --case ${{ matrix.case }} --out /app/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: run-${{ matrix.case }}
+          path: out/
+
+  summary:
+    needs: model
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: runs
+      - name: Combine results
+        run: |
+          pip install -r requirements.txt
+          python experiments/run_experiment.py --merge runs --out combined
+          cat combined/summary_real.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-model-results
+          path: combined/
