@@ -4,6 +4,10 @@ on:
     paths-ignore: ["documents/**", "**.md"]
   workflow_dispatch:
 
+concurrency:
+  group: verify
+  cancel-in-progress: true
+
 env:
   LLM_MODEL: qwen2.5:7b   # open-weight model (Apache 2.0), downloaded and run on the runner itself
 
@@ -46,6 +50,14 @@ jobs:
           podman run --rm --network=host -e LLM_BASE_URL=http://127.0.0.1:11434/v1 -e LLM_MODEL \
             -v "$PWD/out:/app/out" classprep \
             python experiments/run_experiment.py --llm openai --case ${{ matrix.case }} --out /app/out
+      - name: Show results on the run page
+        if: always()
+        run: |
+          for f in out/runs_openai.csv out/trace_*.txt; do
+            if [ -f "$f" ]; then
+              echo "::notice title=$(basename "$f")::$(sed 's/%/%25/g' "$f" | tr -d '\r' | awk '{printf "%s%%0A", $0}')"
+            fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: run-${{ matrix.case }}
@@ -53,10 +65,13 @@ jobs:
 
   summary:
     needs: model
-    if: always()
+    if: always() && needs.model.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: actions/download-artifact@v4
         with:
           path: runs
@@ -65,6 +80,7 @@ jobs:
           pip install -r requirements.txt
           python experiments/run_experiment.py --merge runs --out combined
           cat combined/summary_real.md >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=summary::$(sed 's/%/%25/g' combined/summary_real.md | awk '{printf "%s%%0A", $0}')"
       - uses: actions/upload-artifact@v4
         with:
           name: real-model-results
