@@ -53,12 +53,14 @@ def verify(state, class_label, db_path):
     return len(v["out_of_level"]) + len(t["simplified"]) + len(t["pinyin_mismatches"])
 
 
-def run_one(arm, case, seed, make_llm, db_path, arms=None):
+def run_one(arm, case, seed, make_llm, db_path, arms=None, trace_dir=None):
     llm = CountingLLM(make_llm(case, seed))
     t0 = time.perf_counter()
     state = (arms or ARMS)[arm](llm, case["class"], case["request"], db_path=db_path)
     elapsed = time.perf_counter() - t0
     resid = verify(state, case["class"], db_path)
+    if trace_dir:
+        (trace_dir / f"trace_{arm}_{case['id']}.txt").write_text(agent.render_trace(state) + "\n", encoding="utf-8")
     return {"arm": arm, "case": case["id"], "class": case["class"], "seed": seed, "status": state["status"],
             "delivered": int(state["draft"] is not None), "residual": "" if resid is None else resid,
             "success": int(resid == 0), "llm_calls": state["llm_calls"], "tool_calls": state["tool_calls"],
@@ -184,7 +186,9 @@ def main():
             seeds = 1
         else:
             make = lambda case, seed: SimLLM(pools, case["class"], seed, case["id"], q=q, skip=skip)  # noqa: E731
-        rows = [run_one(arm, c, s, make, db_path) for c in cases for s in range(seeds) for arm in ARMS]
+        traces = outdir if args.llm == "openai" else None
+        rows = [run_one(arm, c, s, make, db_path, trace_dir=traces)
+                for c in cases for s in range(seeds) for arm in ARMS]
         with open(outdir / f"runs_{tag}.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()

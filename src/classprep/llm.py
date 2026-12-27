@@ -91,8 +91,10 @@ class OpenAILLM:
         from openai import OpenAI
         self.model = model or config.LLM_MODEL
         self.client = OpenAI(base_url=base_url or config.LLM_BASE_URL,
-                             api_key=api_key or config.LLM_API_KEY or "not-needed")
+                             api_key=api_key or config.LLM_API_KEY or "not-needed",
+                             timeout=1200, max_retries=0)  # slow local CPUs; the agent does its own retry
 
     def chat(self, messages):
-        r = self.client.chat.completions.create(model=self.model, messages=messages, temperature=0.3)
+        r = self.client.chat.completions.create(model=self.model, messages=messages, temperature=0.3,
+                                                response_format={"type": "json_object"})
         return r.choices[0].message.content or ""

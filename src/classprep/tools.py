@@ -146,6 +146,7 @@ def check_vocab(draft, class_label, method="jieba", db_path=None):
 # ---------- tool 3: check_text ----------
 _S2T = OpenCC("s2t")
 _VARIANT_OK = set("吃台")  # valid Traditional (Taiwan) forms that OpenCC s2t would rewrite
+_NEUTRAL_OK = set("們麼嗎呢吧啊")  # particles usually read in the neutral tone; some pypinyin versions give a full tone
 _TONE_MARKS = {"̄": 1, "́": 2, "̌": 3, "̀": 4}
 
 
@@ -179,6 +180,8 @@ def compare_pinyin(zh, given):
         if seg == syl:
             continue
         if _strip_tone(seg) == _strip_tone(syl):
+            if ch in _NEUTRAL_OK and _tone(seg) == 5:
+                continue
             nxt_third = i + 1 < len(exp) and _tone(exp[i + 1]) == 3
             if ch in "一不" or (_tone(syl) == 3 and _tone(seg) == 2 and nxt_third):
                 notes.append({"char": ch, "expected": syl, "given": seg, "reason": "tone sandhi (accepted)"})
